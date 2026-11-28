@@ -1,3 +1,11 @@
+linux-audio-focus (1.0.2) unstable; urgency=medium
+
+  * Fix shebang to /usr/bin/python3 for pyenv/virtualenv compatibility.
+  * Add desktop notifications when launched from application menu.
+  * Prevent duplicate daemon instances.
+
+ -- Azmy <mask.azmy@gmail.com>  Sun, 29 Nov 2026 00:55:00 +0300
+
 linux-audio-focus (1.0.0) unstable; urgency=medium
 
   * Initial release.

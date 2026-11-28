@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/python3
 """
 Linux Audio Focus Manager (MPRIS).
 
@@ -16,6 +16,7 @@ import sys
 import signal
 import logging
 import argparse
+import subprocess
 from gi.repository import Gio, GLib
 
 logging.basicConfig(
@@ -24,6 +25,32 @@ logging.basicConfig(
     level=logging.INFO
 )
 logger = logging.getLogger("linux-audio-focus")
+
+
+def send_notification(title: str, message: str):
+    """Display a native desktop notification if available."""
+    try:
+        subprocess.run(
+            ["notify-send", "-i", "linux-audio-focus", "-a", "Linux Audio Focus", title, message],
+            capture_output=True,
+            check=False
+        )
+    except Exception:
+        pass
+
+
+def is_service_active() -> bool:
+    """Check if the systemd user service is currently running."""
+    try:
+        res = subprocess.run(
+            ["systemctl", "--user", "is-active", "linux-audio-focus.service"],
+            capture_output=True,
+            text=True,
+            check=False
+        )
+        return res.stdout.strip() == "active"
+    except Exception:
+        return False
 
 
 class AudioFocusManager:
@@ -173,11 +200,33 @@ class AudioFocusManager:
 def main():
     parser = argparse.ArgumentParser(description="Linux Audio Focus Manager (MPRIS)")
     parser.add_argument("-v", "--verbose", action="store_true", help="Enable verbose debug logging")
+    parser.add_argument("-f", "--foreground", action="store_true", help="Run directly in the foreground (daemon loop)")
+    parser.add_argument("-s", "--status", action="store_true", help="Check service status and print active players")
     args = parser.parse_args()
 
     if args.verbose:
         logger.setLevel(logging.DEBUG)
 
+    # If launched from GUI / Desktop launcher or run without flags:
+    if not args.foreground and not args.verbose:
+        if is_service_active():
+            print("[INFO] Linux Audio Focus is already active and running in the background.")
+            send_notification(
+                "Linux Audio Focus is Active",
+                "Background service is active and protecting your playback."
+            )
+            sys.exit(0)
+        else:
+            # Service not active, start it via systemctl
+            print("[INFO] Starting Linux Audio Focus service...")
+            subprocess.run(["systemctl", "--user", "start", "linux-audio-focus.service"], check=False)
+            send_notification(
+                "Linux Audio Focus Started",
+                "Service has been started and is running in the background."
+            )
+            sys.exit(0)
+
+    # Foreground daemon loop:
     bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
     manager = AudioFocusManager(bus)
 

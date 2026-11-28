@@ -5,7 +5,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
 PKG_NAME="linux-audio-focus"
-PKG_VERSION="1.0.0"
+PKG_VERSION="1.0.2"
 PKG_ARCH="all"
 DIST_DIR="${ROOT_DIR}/dist"
 BUILD_DIR="${ROOT_DIR}/build/deb"
@@ -32,7 +32,7 @@ After=graphical-session.target sound.target
 
 [Service]
 Type=simple
-ExecStart=/usr/bin/python3 /usr/bin/linux-audio-focus
+ExecStart=/usr/bin/python3 /usr/bin/linux-audio-focus --foreground
 Restart=always
 RestartSec=3
 

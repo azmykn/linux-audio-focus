@@ -1,6 +1,6 @@
 name: linux-audio-focus
 base: core22
-version: '1.0.1'
+version: '1.0.2'
 summary: Auto-pause background media when other audio plays, like on phones
 description: |
   Ever listened to a YouTube video, podcast, or music on your PC, clicked to play a WhatsApp voice note—and had both blast through your speakers at the same time?
