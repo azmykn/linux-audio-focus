@@ -1,0 +1,18 @@
+Archive: stable
+Component: main
+Origin: linux-audio-focus
+Label: Linux Audio Focus Repository
+Architecture: all amd64
+Date: Sat, 28 Nov 2026 21:56:04 UTC
+MD5Sum:
+ 11627d6bd5f5d5dd3f323e29e6002ba7 949 Packages
+ 7516c9632ea2b41bd548dde286dc2d77 625 Packages.gz
+ 882ee7180d183327be49797d9a74e86d 204454 linux-audio-focus_1.0.2_all.deb
+SHA1:
+ 60ac0fc45f9c5cca8957dd7360f87f543e933d55 949 Packages
+ 9871d6d2876cab27ed3eba462c163fc315a34b30 625 Packages.gz
+ dae3633dac993f42bd7fc9843ffe7c1371b82341 204454 linux-audio-focus_1.0.2_all.deb
+SHA256:
+ 21ea26919f97febb738843cff38685641df8eb46fcc345ac700e18c1393ade86 949 Packages
+ 4bab506cabb9917b0d1d0d04884af4f14b29cab6f08d94f50f4d741159d7c87b 625 Packages.gz
+ c31ebf1370ed99b4fd64f444abdf39ee1b788aaf1b27d4f14883607f900c74d9 204454 linux-audio-focus_1.0.2_all.deb

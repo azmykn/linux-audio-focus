@@ -1,0 +1,21 @@
+Package: linux-audio-focus
+Version: 1.0.2
+Architecture: all
+Maintainer: Azmy <mask.azmy@gmail.com>
+Depends: python3, python3-gi, gir1.2-glib-2.0
+Filename: ./linux-audio-focus_1.0.2_all.deb
+Size: 204454
+MD5sum: 882ee7180d183327be49797d9a74e86d
+SHA1: dae3633dac993f42bd7fc9843ffe7c1371b82341
+SHA256: c31ebf1370ed99b4fd64f444abdf39ee1b788aaf1b27d4f14883607f900c74d9
+Section: sound
+Priority: optional
+Homepage: https://github.com/azmykn/linux-audio-focus
+Description: Mobile-style Audio Focus manager for Linux desktops (MPRIS)
+ Linux Audio Focus brings intelligent, mobile-grade Audio Focus management
+ to your Linux desktop. It runs quietly in the background as an event-driven
+ service that monitors media playback via D-Bus (MPRIS). When an incoming
+ audio or voice note plays (e.g. WhatsApp Web in Chrome), competing media
+ players (e.g. YouTube in Firefox, VLC, Spotify) are automatically paused,
+ and instantly resumed when the voice note ends.
+
