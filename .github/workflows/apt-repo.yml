@@ -23,6 +23,13 @@ jobs:
           sudo apt update
           sudo apt install -y dpkg-dev
 
+      - name: Import GPG key (if configured)
+        if: ${{ secrets.APT_GPG_PRIVATE_KEY != '' }}
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
+        run: |
+          echo "$GPG_PRIVATE_KEY" | gpg --batch --import
+
       - name: Build Debian package and generate APT repository
         run: |
           chmod +x packaging/build-deb.sh packaging/generate-apt-repo.py

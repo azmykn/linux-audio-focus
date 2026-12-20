@@ -83,7 +83,54 @@ SHA256:
 with open(os.path.join(OUTPUT_DIR, "Release"), "w", encoding="utf-8") as f:
     f.write(release_content)
 
+# 5b. Sign Release (Release.gpg, InRelease) and export public key if GPG key is available
+gpg_key = os.environ.get("APT_GPG_KEY", "").strip()
+if not gpg_key:
+    probe = subprocess.run(
+        ["gpg", "--list-secret-keys", "--with-colons", "Linux Audio Focus"],
+        capture_output=True,
+        text=True,
+    )
+    for line in probe.stdout.splitlines():
+        if line.startswith("fpr:"):
+            gpg_key = line.split(":")[9]
+            break
+
+signed = False
+if gpg_key:
+    release_path = os.path.join(OUTPUT_DIR, "Release")
+    release_gpg_path = os.path.join(OUTPUT_DIR, "Release.gpg")
+    inrelease_path = os.path.join(OUTPUT_DIR, "InRelease")
+    pubkey_path = os.path.join(OUTPUT_DIR, "linux-audio-focus.gpg")
+
+    subprocess.run(
+        ["gpg", "--batch", "--yes", "--armor", "--detach-sign", "-u", gpg_key, "-o", release_gpg_path, release_path],
+        check=True,
+    )
+    subprocess.run(
+        ["gpg", "--batch", "--yes", "--clearsign", "-u", gpg_key, "-o", inrelease_path, release_path],
+        check=True,
+    )
+    subprocess.run(
+        ["gpg", "--batch", "--yes", "--export", "-o", pubkey_path, gpg_key],
+        check=True,
+    )
+    signed = True
+    print(f"==> Signed APT repository with GPG key {gpg_key}")
+else:
+    print("==> No GPG key found; skipping Release signing")
+
 # 6. Generate an index.html user guide
+if signed:
+    install_cmd = """sudo mkdir -p /etc/apt/keyrings
+curl -fsSL https://azmykn.github.io/linux-audio-focus/linux-audio-focus.gpg | sudo tee /etc/apt/keyrings/linux-audio-focus.gpg > /dev/null
+echo "deb [signed-by=/etc/apt/keyrings/linux-audio-focus.gpg] https://azmykn.github.io/linux-audio-focus/ ./" | sudo tee /etc/apt/sources.list.d/linux-audio-focus.list
+sudo apt update
+sudo apt install linux-audio-focus"""
+else:
+    install_cmd = """echo "deb [trusted=yes] https://azmykn.github.io/linux-audio-focus/ ./" | sudo tee /etc/apt/sources.list.d/linux-audio-focus.list
+sudo apt update
+sudo apt install linux-audio-focus"""
 index_html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -103,9 +150,7 @@ index_html = f"""<!DOCTYPE html>
   <p>Official Debian/Ubuntu APT repository for <strong>Linux Audio Focus</strong>.</p>
   
   <h2>Installation Instructions</h2>
-  <pre><code>echo "deb [trusted=yes] https://azmykn.github.io/linux-audio-focus/ ./" | sudo tee /etc/apt/sources.list.d/linux-audio-focus.list
-sudo apt update
-sudo apt install linux-audio-focus</code></pre>
+  <pre><code>{install_cmd}</code></pre>
 
   <h2>Direct Package Download</h2>
   <ul>
