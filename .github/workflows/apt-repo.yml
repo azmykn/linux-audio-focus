@@ -24,11 +24,14 @@ jobs:
           sudo apt install -y dpkg-dev
 
       - name: Import GPG key (if configured)
-        if: ${{ secrets.APT_GPG_PRIVATE_KEY != '' }}
         env:
           GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
         run: |
-          echo "$GPG_PRIVATE_KEY" | gpg --batch --import
+          if [ -n "$GPG_PRIVATE_KEY" ]; then
+            printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --import
+          else
+            echo "APT_GPG_PRIVATE_KEY not configured; skipping GPG import."
+          fi
 
       - name: Build Debian package and generate APT repository
         run: |
